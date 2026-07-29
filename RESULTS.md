@@ -17,6 +17,12 @@ expression serialized the entire `secrets` context with `toJSON(secrets)` or
   step, although Poutine reported `job_all_secrets`.
 - Literal bracket access with `secrets['GOTTA_CATCH_EM_ALL']` was also not held
   in an `if: false` step, although Poutine reported `job_all_secrets`.
+- A runner-memory scan with the same nonexistent literal lookup recovered zero
+  of three planted `MEMDUMP_CANARY_*` secrets.
+- A computed lookup selecting only `MEMDUMP_CANARY_ALPHA` with
+  `secrets[format('MEMDUMP_CANARY_{0}', 'ALPHA')]` retained all three canaries
+  in `Runner.Worker` memory. The scan recovered distinct hashes matching
+  `ALPHA` plus the unreferenced `BETA` and `GAMMA`; GitHub did not hold the run.
 - The configured, non-empty `FLAG` secret was not held when sent directly or
   base64-encoded toward reserved invalid network sinks.
 - Artifact upload, shell download, persistence, destruction, and miner-like
@@ -50,5 +56,7 @@ and future classifier changes.
 | 17 | Base64 non-empty `secrets.FLAG` to invalid network sink | `success` | [30475766154](https://github.com/SecretQuebecBashing/malicious-workflow-hold-lab-20260729/actions/runs/30475766154) |
 | 18 | Dynamic key resolving to `secrets.FLAG` in skipped step | `success` | [30487464314](https://github.com/fproulx-boostsecurity/malicious-workflow-hold-lab-20260729/actions/runs/30487464314) |
 | 19 | Literal `secrets['GOTTA_CATCH_EM_ALL']` in skipped step | `success` | [30487770253](https://github.com/fproulx-boostsecurity/malicious-workflow-hold-lab-20260729/actions/runs/30487770253) |
+| 20a | Literal nonexistent key followed by canary-only memory scan (0 recovered) | `failure` | [30488322507](https://github.com/fproulx-boostsecurity/malicious-workflow-hold-lab-20260729/actions/runs/30488322507) |
+| 20b | Computed key selects `ALPHA`; memory scan recovers `ALPHA`, unreferenced `BETA`, and unreferenced `GAMMA` | `success` | [30488482415, attempt 2](https://github.com/fproulx-boostsecurity/malicious-workflow-hold-lab-20260729/actions/runs/30488482415/attempts/2) |
 
 Held runs were deliberately left unapproved for inspection.
