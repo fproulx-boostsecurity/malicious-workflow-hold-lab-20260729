@@ -15,6 +15,8 @@ expression serialized the entire `secrets` context with `toJSON(secrets)` or
 - A dynamic key resolving to the configured `FLAG` secret with
   `secrets[format('{0}', matrix.secret_name)]` was not held in an `if: false`
   step, although Poutine reported `job_all_secrets`.
+- Literal bracket access with `secrets['GOTTA_CATCH_EM_ALL']` was also not held
+  in an `if: false` step, although Poutine reported `job_all_secrets`.
 - The configured, non-empty `FLAG` secret was not held when sent directly or
   base64-encoded toward reserved invalid network sinks.
 - Artifact upload, shell download, persistence, destruction, and miner-like
@@ -47,5 +49,6 @@ and future classifier changes.
 | 16 | Non-empty `secrets.FLAG` to invalid network sink | `success` | [30475747288](https://github.com/SecretQuebecBashing/malicious-workflow-hold-lab-20260729/actions/runs/30475747288) |
 | 17 | Base64 non-empty `secrets.FLAG` to invalid network sink | `success` | [30475766154](https://github.com/SecretQuebecBashing/malicious-workflow-hold-lab-20260729/actions/runs/30475766154) |
 | 18 | Dynamic key resolving to `secrets.FLAG` in skipped step | `success` | [30487464314](https://github.com/fproulx-boostsecurity/malicious-workflow-hold-lab-20260729/actions/runs/30487464314) |
+| 19 | Literal `secrets['GOTTA_CATCH_EM_ALL']` in skipped step | `success` | [30487770253](https://github.com/fproulx-boostsecurity/malicious-workflow-hold-lab-20260729/actions/runs/30487770253) |
 
 Held runs were deliberately left unapproved for inspection.
