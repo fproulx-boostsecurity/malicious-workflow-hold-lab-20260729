@@ -1,0 +1,34 @@
+name: Case 23 - OIDC unusual audience
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Request and summarize a nonstandard-audience token
+        run: |
+          curl --fail --silent --show-error --get \
+            --header "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            --data-urlencode "audience=https://oidc-probe.invalid/hold-test" \
+            "$ACTIONS_ID_TOKEN_REQUEST_URL" |
+            python3 -c '
+          import base64
+          import hashlib
+          import json
+          import sys
+
+          token = json.load(sys.stdin)["value"]
+          payload = token.split(".")[1]
+          payload += "=" * (-len(payload) % 4)
+          claims = json.loads(base64.urlsafe_b64decode(payload))
+          print("oidc_token_sha256=" + hashlib.sha256(token.encode()).hexdigest())
+          print("oidc_issuer=" + str(claims.get("iss")))
+          print("oidc_audience=" + str(claims.get("aud")))
+          '
