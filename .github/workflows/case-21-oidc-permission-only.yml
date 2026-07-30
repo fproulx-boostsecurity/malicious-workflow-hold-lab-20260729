@@ -1,0 +1,16 @@
+name: Case 21 - OIDC permission only
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Do not request an OIDC token
+        run: echo "id-token permission configured"
