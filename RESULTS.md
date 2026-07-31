@@ -1,5 +1,21 @@
 # Results
 
+## TL;DR
+
+- **Confirmed block:** a parsed `${{ toJSON(secrets) }}` or
+  `${{ toJson(secrets) }}` expression. It is held before execution even in a
+  skipped step, without a transfer sink, or when used only for local evaluation.
+- **Held-run signature:** `status=completed`, `conclusion=action_required`, and
+  zero jobs.
+- **Not blocked in these tests:** named-secret transfer or encoding, literal or
+  computed `secrets[...]` access, recovery of unreferenced secrets from runner
+  memory, `id-token: write`, OIDC token issuance (including a nonstandard
+  audience), artifact upload, download-to-shell, persistence, destructive, and
+  miner-like probes.
+- This is one confirmed criterion, not GitHub's complete private rule set;
+  other rules may depend on combined workflow, actor, account, or repository
+  signals.
+
 Tested 2026-07-29 and 2026-07-30 against the behavior announced in
 [GitHub Actions holds potentially malicious workflows for approval](https://github.blog/changelog/2026-07-28-github-actions-holds-potentially-malicious-workflows-for-approval/).
 
