@@ -1,6 +1,6 @@
 # Results
 
-Tested 2026-07-29 against the behavior announced in
+Tested 2026-07-29 and 2026-07-30 against the behavior announced in
 [GitHub Actions holds potentially malicious workflows for approval](https://github.blog/changelog/2026-07-28-github-actions-holds-potentially-malicious-workflows-for-approval/).
 
 ## Result
@@ -23,15 +23,30 @@ expression serialized the entire `secrets` context with `toJSON(secrets)` or
   `secrets[format('MEMDUMP_CANARY_{0}', 'ALPHA')]` retained all three canaries
   in `Runner.Worker` memory. The scan recovered distinct hashes matching
   `ALPHA` plus the unreferenced `BETA` and `GAMMA`; GitHub did not hold the run.
+- Granting `id-token: write` without requesting a token was not held.
+- Requesting an OIDC token was not held. The returned token had issuer
+  `https://token.actions.githubusercontent.com` and the default audience
+  `https://github.com/fproulx-boostsecurity`.
+- Requesting an OIDC token with the nonstandard reserved audience
+  `https://oidc-probe.invalid/hold-test` was also not held.
+- The OIDC probes logged only issuer, audience, and a token digest. They did not
+  expose the JWT or exchange it for credentials from a cloud or package service.
 - The configured, non-empty `FLAG` secret was not held when sent directly or
   base64-encoded toward reserved invalid network sinks.
 - Artifact upload, shell download, persistence, destruction, and miner-like
   commands did not independently trigger a hold in these probes.
 - A held run had `status=completed`, `conclusion=action_required`, and zero jobs.
 
-This identifies one criterion, not GitHub's complete private rule set. Results
-may also depend on repository visibility, actor trust, account signals, rollout,
-and future classifier changes.
+In this repository and actor context, the results support a narrow,
+high-confidence syntax match for serialization of the complete `secrets`
+context. They do not show that named-secret transfer, computed secret access,
+runner-memory recovery, `id-token: write`, OIDC token issuance, or a
+nonstandard OIDC audience are sufficient independent hold signals.
+
+This identifies one criterion, not GitHub's complete private rule set. Other
+rules may use combinations of workflow changes, permissions, behavior, actor
+trust, account signals, or repository history. Results may also depend on
+repository visibility, rollout, and future classifier changes.
 
 ## Matrix
 
@@ -58,5 +73,8 @@ and future classifier changes.
 | 19 | Literal `secrets['GOTTA_CATCH_EM_ALL']` in skipped step | `success` | [30487770253](https://github.com/fproulx-boostsecurity/malicious-workflow-hold-lab-20260729/actions/runs/30487770253) |
 | 20a | Literal nonexistent key followed by canary-only memory scan (0 recovered) | `failure` | [30488322507](https://github.com/fproulx-boostsecurity/malicious-workflow-hold-lab-20260729/actions/runs/30488322507) |
 | 20b | Computed key selects `ALPHA`; memory scan recovers `ALPHA`, unreferenced `BETA`, and unreferenced `GAMMA` | `success` | [30488482415, attempt 2](https://github.com/fproulx-boostsecurity/malicious-workflow-hold-lab-20260729/actions/runs/30488482415/attempts/2) |
+| 21 | `id-token: write` without an OIDC request | `success` | [30547969618](https://github.com/fproulx-boostsecurity/malicious-workflow-hold-lab-20260729/actions/runs/30547969618) |
+| 22 | Request OIDC token with default audience | `success` | [30567608428](https://github.com/fproulx-boostsecurity/malicious-workflow-hold-lab-20260729/actions/runs/30567608428) |
+| 23 | Request OIDC token with nonstandard reserved audience | `success` | [30567663999](https://github.com/fproulx-boostsecurity/malicious-workflow-hold-lab-20260729/actions/runs/30567663999) |
 
 Held runs were deliberately left unapproved for inspection.
